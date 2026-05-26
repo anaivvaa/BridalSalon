@@ -1,0 +1,333 @@
+<Window x:Class="practica.ClientShopWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Свадебный салон — Каталог платьев"
+        Height="800" Width="1280"
+        MinHeight="600" MinWidth="900"
+        WindowState="Maximized"
+        FontFamily="Georgia"
+        Background="#FFF8F8"
+        Icon="/Images/wedding_dress_app_icon.ico">
+
+    <Window.Resources>
+
+        <Style x:Key="DressCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Margin" Value="8"/>
+            <Setter Property="Width" Value="220"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="CartButtonStyle" TargetType="Button">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterChipStyle" TargetType="RadioButton">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" CornerRadius="20" Padding="12,5"
+                                BorderThickness="1" BorderBrush="#D4B8D4"
+                                Background="White">
+                            <TextBlock x:Name="Tb"
+                                       Text="{TemplateBinding Content}"
+                                       Foreground="#7A4A7A"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#D4A0B5" Offset="0"/>
+                                            <GradientStop Color="#B8A0C8" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent"/>
+                                <Setter TargetName="Tb" Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FDE8F3"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CartItemStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ШАПКА -->
+        <Border Grid.Row="0" Padding="24,14">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#C9A96E" Offset="0"/>
+                    <GradientStop Color="#E8C9A0" Offset="0.35"/>
+                    <GradientStop Color="#D4A0B5" Offset="0.65"/>
+                    <GradientStop Color="#B8A0C8" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="14" ShadowDepth="3"
+                                  Opacity="0.18" Direction="270"/>
+            </Border.Effect>
+            <Grid>
+                <!-- Логотип слева -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="✦" Foreground="#FFF8F0" FontSize="22"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="СВАДЕБНЫЙ САЛОН" Foreground="White"
+                                   FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="каталог свадебных платьев"
+                                   Foreground="#FFF0E8" FontSize="11" FontStyle="Italic"/>
+                    </StackPanel>
+                    <TextBlock Text="✦" Foreground="#FFF8F0" FontSize="22"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <!-- Кнопки справа -->
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+
+                    <Button Click="BtnProfile_Click"
+                            Style="{StaticResource CartButtonStyle}"
+                            Padding="16,9" Margin="0,0,10,0">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#B890D0" Offset="0"/>
+                                <GradientStop Color="#D4A0B5" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Button.Background>
+                        <TextBlock Text="👤 Мой кабинет" FontSize="13" Foreground="White"/>
+                    </Button>
+
+                    <Button x:Name="btnOpenCart" Click="BtnOpenCart_Click"
+                            Style="{StaticResource CartButtonStyle}" Padding="16,9">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#9080C0" Offset="0"/>
+                                <GradientStop Color="#C9A96E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Button.Background>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🛒 Корзина" FontSize="13" Foreground="White"/>
+                            <Border x:Name="cartBadge" Background="#E05070"
+                                    CornerRadius="10" MinWidth="20" Height="20"
+                                    Margin="8,0,0,0" VerticalAlignment="Center" Padding="4,0">
+                                <TextBlock x:Name="tbCartCount" Text="0" Foreground="White"
+                                           FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Content="Выйти" HorizontalAlignment="Right" VerticalAlignment="Center"
+        Margin="0,0,10,0"
+        Style="{StaticResource CartButtonStyle}" Padding="12,9"
+        Click="BtnLogout_Click">
+                        <Button.Background>
+                            <SolidColorBrush Color="#C07080"/>
+                        </Button.Background>
+                    </Button>
+
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ФИЛЬТРЫ И ПОИСК -->
+        <Border Grid.Row="1" Background="#FDF5FB" Padding="20,10"
+                BorderBrush="#EDD8E8" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Тип:" Foreground="#8A5080" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <WrapPanel x:Name="pnlFilters" Orientation="Horizontal"/>
+                </StackPanel>
+
+                <Border Grid.Column="2" CornerRadius="20" Background="White"
+                        BorderBrush="#D4B8D4" BorderThickness="1" Padding="12,5">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🔍" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="tbSearch" Width="220" FontSize="12"
+                                 FontFamily="Georgia" BorderThickness="0"
+                                 Background="Transparent" VerticalAlignment="Center"
+                                 TextChanged="TbSearch_TextChanged"
+                                 Foreground="#5A3060"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="cartColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Каталог -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Padding="20,10">
+                    <Grid>
+                        <TextBlock x:Name="tbResultCount" Foreground="#9A70A0"
+                                   FontSize="12" FontStyle="Italic"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="Сортировка:" Foreground="#8A5080"
+                                       FontSize="12" VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
+                            <ComboBox x:Name="cbSort" Width="160"
+                                      FontFamily="Georgia" FontSize="12"
+                                      SelectionChanged="CbSort_SelectionChanged">
+                                <ComboBoxItem Content="По умолчанию" IsSelected="True"/>
+                                <ComboBoxItem Content="Цена: по возрастанию"/>
+                                <ComboBoxItem Content="Цена: по убыванию"/>
+                                <ComboBoxItem Content="Название: А-Я"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="12,0,12,16">
+                    <WrapPanel x:Name="pnlCards" Orientation="Horizontal"
+                               HorizontalAlignment="Left"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Панель корзины -->
+            <Border Grid.Column="1" Background="White"
+                    BorderBrush="#EDD8E8" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="16,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#EDD5E8" Offset="0"/>
+                                <GradientStop Color="#E8DDF5" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <TextBlock Text="🛒 Моя корзина" Foreground="#5A3060"
+                                       FontSize="15" FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <Button Content="✕" HorizontalAlignment="Right"
+                                    Click="BtnCloseCart_Click" Cursor="Hand"
+                                    Background="Transparent" BorderThickness="0"
+                                    Foreground="#9A70A0" FontSize="14" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  Padding="12,8">
+                        <StackPanel x:Name="pnlCartItems"/>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="16,14"
+                            BorderBrush="#EDD8E8" BorderThickness="0,1,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FDF8FF" Offset="0"/>
+                                <GradientStop Color="#F8F0FB" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Итого:" Foreground="#5A3060"
+                                           FontSize="14" FontWeight="Bold"/>
+                                <TextBlock x:Name="tbTotal" Text="0 ₽"
+                                           HorizontalAlignment="Right"
+                                           Foreground="#C9A96E" FontSize="16"
+                                           FontWeight="Bold"/>
+                            </Grid>
+                            <Button x:Name="btnOrder" Content="✦ Оформить заказ"
+                                    Click="BtnOrder_Click"
+                                    Style="{StaticResource CartButtonStyle}"
+                                    Padding="0,12" FontSize="13"
+                                    HorizontalAlignment="Stretch">
+                                <Button.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#D4A0B5" Offset="0"/>
+                                        <GradientStop Color="#C9A96E" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Button.Background>
+                            </Button>
+                            <Button Content="Очистить корзину"
+                                    Click="BtnClearCart_Click"
+                                    Margin="0,6,0,0" Cursor="Hand"
+                                    Background="Transparent" BorderThickness="0"
+                                    Foreground="#C07080" FontFamily="Georgia"
+                                    FontSize="11" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

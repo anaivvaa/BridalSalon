@@ -1,0 +1,87 @@
+﻿<Window x:Class="practica.RegisterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Регистрация" Width="400" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Georgia"
+        Icon="/Images/wedding_dress_app_icon.ico">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFF8F8" Offset="0"/>
+            <GradientStop Color="#FDF0F5" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+    <StackPanel Margin="36,32,36,28">
+        <TextBlock Text="✦" FontSize="28" Foreground="#D4A0B5"
+                   HorizontalAlignment="Center" Margin="0,0,0,6"/>
+        <TextBlock Text="РЕГИСТРАЦИЯ" FontSize="16" FontWeight="Bold"
+                   Foreground="#5A3060" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+        <TextBlock Text="создайте аккаунт покупателя" FontSize="10" FontStyle="Italic"
+                   Foreground="#9A70A0" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+        <TextBlock Text="Имя" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <TextBox x:Name="tbName" FontSize="13" Padding="10,7"
+                 BorderBrush="#D4B8D4" BorderThickness="1"
+                 Background="#FFFCFF" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Адрес" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <TextBox x:Name="tbAddress" FontSize="13" Padding="10,7"
+                 BorderBrush="#D4B8D4" BorderThickness="1"
+                 Background="#FFFCFF" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Телефон (9 цифр)" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <TextBox x:Name="tbPhone" FontSize="13" Padding="10,7" MaxLength="9"
+                 BorderBrush="#D4B8D4" BorderThickness="1"
+                 Background="#FFFCFF" Margin="0,0,0,12"
+                 PreviewTextInput="TbPhone_PreviewTextInput"/>
+
+        <TextBlock Text="Email" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <TextBox x:Name="tbEmail" FontSize="13" Padding="10,7"
+                 BorderBrush="#D4B8D4" BorderThickness="1"
+                 Background="#FFFCFF" Margin="0,0,0,16"/>
+
+        <Border BorderBrush="#EDD8E8" BorderThickness="0,1,0,0" Margin="0,0,0,16"/>
+        <TextBlock Text="Данные для входа" FontSize="11" FontWeight="Bold"
+                   Foreground="#5A3060" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Логин" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <TextBox x:Name="tbUsername" FontSize="13" Padding="10,7"
+                 BorderBrush="#D4B8D4" BorderThickness="1"
+                 Background="#FFFCFF" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Пароль" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <PasswordBox x:Name="pbPassword" FontSize="13" Padding="10,7"
+                     BorderBrush="#D4B8D4" BorderThickness="1"
+                     Background="#FFFCFF" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Подтвердите пароль" FontSize="11" Foreground="#8A5080" Margin="0,0,0,4"/>
+        <PasswordBox x:Name="pbConfirm" FontSize="13" Padding="10,7"
+                     BorderBrush="#D4B8D4" BorderThickness="1"
+                     Background="#FFFCFF" Margin="0,0,0,16"/>
+
+        <TextBlock x:Name="tbRegError" Foreground="#C0507A" FontSize="11"
+                   TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,8"/>
+
+        <Button Content="Зарегистрироваться" Height="42" Click="BtnRegister_Click"
+                FontSize="13" Foreground="White" BorderThickness="0" Cursor="Hand">
+            <Button.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#D4A0B5" Offset="0"/>
+                    <GradientStop Color="#C9A96E" Offset="1"/>
+                </LinearGradientBrush>
+            </Button.Background>
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Opacity" Value="0.88"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </StackPanel>
+</Window>

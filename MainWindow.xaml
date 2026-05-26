@@ -1,0 +1,497 @@
+﻿<Window x:Class="practica.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Свадебный салон" Height="700" Width="1200"
+        WindowState="Maximized"
+        FontFamily="Georgia"
+        Icon="/Images/wedding_dress_app_icon.ico">
+
+    <Window.Resources>
+
+        <LinearGradientBrush x:Key="PearlBackground" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFF8F8" Offset="0"/>
+            <GradientStop Color="#FDF0F5" Offset="0.4"/>
+            <GradientStop Color="#F8F0FB" Offset="0.7"/>
+            <GradientStop Color="#FFF5F0" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#C9A96E" Offset="0"/>
+            <GradientStop Color="#E8C9A0" Offset="0.3"/>
+            <GradientStop Color="#D4A0B5" Offset="0.6"/>
+            <GradientStop Color="#B8A0C8" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style x:Key="TableButtonStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="Foreground" Value="#6B4F6B"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#EDD8E8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FDE8F3"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#D4A0B5" Offset="0"/>
+                                            <GradientStop Color="#C9A96E" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Foreground" Value="#5A3060"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BackupButtonStyle" TargetType="Button">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#5A3060"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EDD8E8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D4B8D4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#F0E0EC"/>
+            <Setter Property="AlternatingRowBackground" Value="#FDF5FB"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="RowHeight" Value="32"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#EDD5E8" Offset="0"/>
+                        <GradientStop Color="#E0C8E0" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="#5A3A5A"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderBrush" Value="#D4B8D4"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="White"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FDE8F5"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#D4A0B5"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{StaticResource PearlBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ШАПКА -->
+        <Border Grid.Row="0" Background="{StaticResource HeaderGradient}" Padding="20,14">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.2" Direction="270"/>
+            </Border.Effect>
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="✦" Foreground="#FFF8F0" FontSize="20"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="СВАДЕБНЫЙ САЛОН" Foreground="White"
+                                   FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="система учёта платьев" Foreground="#FFF0E8"
+                                   FontSize="11" FontStyle="Italic"/>
+                    </StackPanel>
+                    <TextBlock Text="✦" Foreground="#FFF8F0" FontSize="20"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <TextBlock x:Name="tbTitle" Foreground="#FFF0E8" FontSize="13"
+                               FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <Button Content="🚪 Выйти" Click="BtnLogout_Click"
+                            FontFamily="Georgia" FontSize="12" Padding="14,7"
+                            Cursor="Hand" BorderThickness="1"
+                            BorderBrush="#C08090" Foreground="White">
+                        <Button.Background>
+                            <SolidColorBrush Color="#C07080"/>
+                        </Button.Background>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <Grid Grid.Row="1" Margin="14,12,14,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== ЛЕВАЯ ПАНЕЛЬ ===== -->
+            <Border Grid.Column="0" CornerRadius="10" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFFBFE" Offset="0"/>
+                        <GradientStop Color="#FDF4FA" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.12" Direction="270"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Шапка панели -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Аналитика / Отчёты / Каталог -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Заголовок Таблицы -->
+                        <RowDefinition Height="*"/>
+                        <!-- Список таблиц -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Заголовок Система -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Бэкапы -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Шапка панели -->
+                    <Border Grid.Row="0" Padding="14,12" CornerRadius="10,10,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#E8C0D8" Offset="0"/>
+                                <GradientStop Color="#D8C0E8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock Text="🌸 Навигация" Foreground="#5A3060"
+                                       FontSize="13" FontWeight="Bold"/>
+                            <TextBlock Text="выберите раздел" Foreground="#9A70A0"
+                                       FontSize="10" FontStyle="Italic"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Аналитика, Отчёты, Каталог -->
+                    <StackPanel Grid.Row="1" Margin="8,8,8,0">
+                        <Button Content="📊 Аналитика" Click="BtnDashboard_Click"
+                                Style="{StaticResource NavButtonStyle}" Margin="0,0,0,4">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#FFF3E0" Offset="0"/>
+                                    <GradientStop Color="#FFE0B2" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Content="📋 Отчёты" Click="BtnReports_Click"
+                                Style="{StaticResource NavButtonStyle}" Margin="0,0,0,4">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#F3E5F5" Offset="0"/>
+                                    <GradientStop Color="#E1BEE7" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                        <Button Content="🛍 Каталог" Click="BtnShop_Click"
+                                Style="{StaticResource NavButtonStyle}" Margin="0,0,0,0">
+                            <Button.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#E8F5E9" Offset="0"/>
+                                    <GradientStop Color="#C8E6C9" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Button.Background>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Заголовок секции Таблицы -->
+                    <Border Grid.Row="2" Margin="8,8,8,0" CornerRadius="6"
+                            Background="#EDD5E8" Padding="10,5">
+                        <TextBlock Text="🗂 ТАБЛИЦЫ" Foreground="#5A3060"
+                                   FontSize="10" FontWeight="Bold"/>
+                    </Border>
+
+                    <!-- Список таблиц -->
+                    <ListBox Grid.Row="3" x:Name="lbTables"
+                             BorderThickness="0" Background="Transparent"
+                             Margin="0,2,0,0"
+                             ItemContainerStyle="{StaticResource TableButtonStyle}"
+                             SelectionChanged="LbTables_SelectionChanged"/>
+
+                    <!-- Заголовок секции Система -->
+                    <Border Grid.Row="4" Margin="8,4,8,0" CornerRadius="6"
+                            Background="#D8C0E8" Padding="10,5">
+                        <TextBlock Text="⚙ СИСТЕМА" Foreground="#5A3060"
+                                   FontSize="10" FontWeight="Bold"/>
+                    </Border>
+
+                    <!-- Бэкапы и О приложении -->
+                    <StackPanel Grid.Row="5" Margin="8,2,8,8">
+                        <Button Content="💾 Создать бэкап"
+                                Click="BtnBackup_Click"
+                                Style="{StaticResource BackupButtonStyle}"
+                                Margin="0,0,0,2"/>
+                        <Button Content="🔄 Восстановить"
+                                Click="BtnRestore_Click"
+                                Style="{StaticResource BackupButtonStyle}"
+                                Margin="0,0,0,2"/>
+                        <Button Content="ℹ О приложении"
+                                Click="BtnAbout_Click"
+                                Style="{StaticResource BackupButtonStyle}"/>
+                    </StackPanel>
+
+                </Grid>
+            </Border>
+
+            <!-- Панель данных -->
+            <Border Grid.Column="2" CornerRadius="10" ClipToBounds="True" Background="White">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.12" Direction="270"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок с кнопками -->
+                    <Border Grid.Row="0" Padding="16,12" CornerRadius="10,10,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#EDD5E8" Offset="0"/>
+                                <GradientStop Color="#E8DDF5" Offset="0.5"/>
+                                <GradientStop Color="#F5DDD0" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="tbTableName"
+                                           Text="Выберите таблицу из списка"
+                                           Foreground="#5A3060" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock x:Name="tbSubtitle"
+                                           Text="данные загрузятся автоматически"
+                                           Foreground="#9A70A0" FontSize="10" FontStyle="Italic"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <TextBlock x:Name="tbCount" Foreground="#8A5080"
+                                           FontSize="12" FontStyle="Italic"
+                                           VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                <Button Style="{StaticResource ActionButton}"
+                                        Content="✦ Добавить"
+                                        Click="BtnAdd_Click"
+                                        BorderBrush="#C090A8"
+                                        Margin="0,0,8,0">
+                                    <Button.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#D4A0B5" Offset="0"/>
+                                            <GradientStop Color="#C9A96E" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Button.Background>
+                                </Button>
+                                <Button Style="{StaticResource ActionButton}"
+                                        Content="✦ Изменить"
+                                        Click="BtnEdit_Click"
+                                        BorderBrush="#A090C0"
+                                        Margin="0,0,8,0">
+                                    <Button.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#9080C0" Offset="0"/>
+                                            <GradientStop Color="#B090A0" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Button.Background>
+                                </Button>
+                                <Button Style="{StaticResource ActionButton}"
+                                        Content="✦ Удалить"
+                                        Click="BtnDelete_Click"
+                                        BorderBrush="#C08090">
+                                    <Button.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#C47080" Offset="0"/>
+                                            <GradientStop Color="#A06050" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Button.Background>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Строка поиска -->
+                    <Border Grid.Row="1" Background="#FDF5FB" Padding="12,8"
+                            BorderBrush="#EDD8E8" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="🔍 Поиск:"
+                                       VerticalAlignment="Center" Foreground="#8A5080"
+                                       FontSize="12" Margin="0,0,10,0" FontFamily="Georgia"/>
+                            <TextBox Grid.Column="1" x:Name="tbSearch"
+                                     FontSize="13" FontFamily="Georgia"
+                                     Padding="8,5" BorderThickness="1"
+                                     BorderBrush="#D4B8D4" Background="#FFFCFF"
+                                     TextChanged="TbSearch_TextChanged"
+                                     ToolTip="Поиск по всем полям таблицы"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Таблица данных -->
+                    <DataGrid Grid.Row="2" x:Name="dgData"
+                              AutoGenerateColumns="True"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Статусбар -->
+        <Border Grid.Row="2" Padding="16,7">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E8C0D8" Offset="0"/>
+                    <GradientStop Color="#D8C0E8" Offset="0.5"/>
+                    <GradientStop Color="#E8D0C0" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock x:Name="tbStatus" Foreground="#5A3060" FontSize="12"
+                       FontStyle="Italic"
+                       Text="✨ Добро пожаловать в систему учёта свадебного салона"/>
+        </Border>
+    </Grid>
+</Window>

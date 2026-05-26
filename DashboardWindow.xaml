@@ -1,0 +1,499 @@
+﻿<Window x:Class="practica.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        Title="Аналитика — Свадебный салон"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Georgia"
+        Icon="/Images/wedding_dress_app_icon.ico">
+
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFF8F8" Offset="0"/>
+            <GradientStop Color="#FDF0F5" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+
+    <Window.Resources>
+        <Style TargetType="TabItem">
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="Foreground" Value="#6B4F6B"/>
+            <Setter Property="Background" Value="#F5EEF8"/>
+            <Setter Property="BorderBrush" Value="#EDD8E8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0" CornerRadius="6,6,0,0"
+                                Padding="{TemplateBinding Padding}" Margin="2,0,2,0">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#D4A0B5" Offset="0"/>
+                                            <GradientStop Color="#C9A96E" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EDD5E8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterPanel" TargetType="Border">
+            <Setter Property="Background" Value="#FDF5FB"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="BorderBrush" Value="#EDD8E8"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#F0E0EC"/>
+            <Setter Property="AlternatingRowBackground" Value="#FDF5FB"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="RowHeight" Value="30"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#EDD5E8" Offset="0"/>
+                        <GradientStop Color="#E0C8E0" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="#5A3A5A"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="BorderBrush" Value="#D4B8D4"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+
+        <ControlTemplate x:Key="ResetBtnTemplate" TargetType="Button">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="5" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.8"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style x:Key="ChartCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ChartHeader" TargetType="Border">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="8,8,0,0"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#EDD5E8" Offset="0"/>
+                        <GradientStop Color="#E8DDF5" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="KpiCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.1" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Padding="20,14">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#C9A96E" Offset="0"/>
+                    <GradientStop Color="#D4A0B5" Offset="0.5"/>
+                    <GradientStop Color="#B8A0C8" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.2" Direction="270"/>
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="✦" Foreground="#FFF8F0" FontSize="18"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <StackPanel>
+                    <TextBlock Text="АНАЛИТИКА И ОТЧЁТЫ" Foreground="White"
+                               FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="фильтрация через SQL · агрегаты · графики"
+                               Foreground="#FFF0E8" FontSize="10" FontStyle="Italic"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Вкладки -->
+        <TabControl Grid.Row="1" Margin="12,10,12,0"
+                    Background="White" BorderBrush="#EDD8E8">
+
+            <!-- ═══ ВКЛАДКА 1: Заказы ═══ -->
+            <TabItem Header="📋 Заказы">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Фильтры -->
+                    <Border Grid.Row="0" Style="{StaticResource FilterPanel}">
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Тип платья" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterType" Width="148" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Статус" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterStatus" Width="130" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed">
+                                    <ComboBoxItem Content="Все" IsSelected="True"/>
+                                    <ComboBoxItem Content="Arrived"/>
+                                    <ComboBoxItem Content="On the road"/>
+                                    <ComboBoxItem Content="In stock"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Покупатель" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterBuyer" Width="148" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,6">
+                                <TextBlock Text="Дата от" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <DatePicker x:Name="dpFrom" Width="128" FontSize="12"
+                                            SelectedDateChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Дата до" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <DatePicker x:Name="dpTo" Width="128" FontSize="12"
+                                            SelectedDateChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,6">
+                                <TextBlock Text="Цена от ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBox x:Name="tbPriceFrom" Width="78" FontSize="12" Padding="6,3"
+                                         BorderBrush="#D4B8D4" BorderThickness="1"
+                                         TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Цена до ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBox x:Name="tbPriceTo" Width="78" FontSize="12" Padding="6,3"
+                                         BorderBrush="#D4B8D4" BorderThickness="1"
+                                         TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6" VerticalAlignment="Bottom">
+                                <Button Content="↺ Сбросить" Click="BtnReset_Click"
+                                        Template="{StaticResource ResetBtnTemplate}"
+                                        FontFamily="Georgia" FontSize="11" Padding="10,5"
+                                        BorderBrush="#D4B8D4" BorderThickness="1"
+                                        Background="#F0E0EC" Foreground="#5A3060"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Двухколоночный макет: таблица + графики -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="300"/>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="380" MinWidth="280"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Таблица заказов -->
+                        <DataGrid Grid.Column="0" x:Name="dgOrders" AutoGenerateColumns="True"/>
+
+                        <!-- GridSplitter -->
+                        <GridSplitter Grid.Column="1"
+                                      Width="5"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      Background="#EDD8E8"
+                                      ShowsPreview="True"
+                                      ResizeBehavior="PreviousAndNext"/>
+
+                        <!-- Графики справа -->
+                        <ScrollViewer Grid.Column="2"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Padding="8,8,4,8">
+                            <StackPanel>
+
+                                <!-- PIE -->
+                                <Border Style="{StaticResource ChartCard}" Height="240">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Style="{StaticResource ChartHeader}">
+                                            <TextBlock Text="🥧 Статусы заказов" FontWeight="Bold" FontSize="12"/>
+                                        </Border>
+                                        <lvc:PieChart x:Name="pieChart" Grid.Row="1" Margin="6"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- BAR -->
+                                <Border Style="{StaticResource ChartCard}" Height="240">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Style="{StaticResource ChartHeader}">
+                                            <TextBlock Text="📊 Топ продаж" FontWeight="Bold" FontSize="12"/>
+                                        </Border>
+                                        <lvc:CartesianChart x:Name="barChart" Grid.Row="1" Margin="6"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- LINE -->
+                                <Border Style="{StaticResource ChartCard}" Height="240">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Style="{StaticResource ChartHeader}">
+                                            <TextBlock Text="📈 Динамика по месяцам" FontWeight="Bold" FontSize="12"/>
+                                        </Border>
+                                        <lvc:CartesianChart x:Name="lineChart" Grid.Row="1" Margin="6"/>
+                                    </Grid>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ═══ ВКЛАДКА 2: Показатели ═══ -->
+            <TabItem Header="📊 Показатели">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Фильтры -->
+                    <Border Grid.Row="0" Style="{StaticResource FilterPanel}">
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Тип платья" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterType2" Width="148" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Статус" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterStatus2" Width="130" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed">
+                                    <ComboBoxItem Content="Все" IsSelected="True"/>
+                                    <ComboBoxItem Content="Arrived"/>
+                                    <ComboBoxItem Content="On the road"/>
+                                    <ComboBoxItem Content="In stock"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Покупатель" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <ComboBox x:Name="cbFilterBuyer2" Width="148" FontSize="12" Padding="6,3"
+                                          SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,6">
+                                <TextBlock Text="Дата от" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <DatePicker x:Name="dpFrom2" Width="128" FontSize="12"
+                                            SelectedDateChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Дата до" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <DatePicker x:Name="dpTo2" Width="128" FontSize="12"
+                                            SelectedDateChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,6">
+                                <TextBlock Text="Цена от ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBox x:Name="tbPriceFrom2" Width="78" FontSize="12" Padding="6,3"
+                                         BorderBrush="#D4B8D4" BorderThickness="1"
+                                         TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Цена до ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBox x:Name="tbPriceTo2" Width="78" FontSize="12" Padding="6,3"
+                                         BorderBrush="#D4B8D4" BorderThickness="1"
+                                         TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6" VerticalAlignment="Bottom">
+                                <Button Content="↺ Сбросить" Click="BtnReset_Click"
+                                        Template="{StaticResource ResetBtnTemplate}"
+                                        FontFamily="Georgia" FontSize="11" Padding="10,5"
+                                        BorderBrush="#D4B8D4" BorderThickness="1"
+                                        Background="#F0E0EC" Foreground="#5A3060"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Двухколоночный макет: KPI-карточки слева + таблица справа -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" MinWidth="180"/>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="*" MinWidth="300"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- KPI карточки слева -->
+                        <ScrollViewer Grid.Column="0"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Padding="10,10,6,10">
+                            <StackPanel>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="COUNT" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Количество заказов" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbCountOrders" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#5A3060"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="SUM" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Общая выручка ($)" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbSumRevenue" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#6A4020"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="AVG" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Средняя цена ($)" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbAvgPrice" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#5A3070"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="MIN" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Мин. цена ($)" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbMinPrice" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#205040"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="MAX" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Макс. цена ($)" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbMaxPrice" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#703010"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource KpiCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="SUM" FontSize="9" FontWeight="Bold"
+                                                   Foreground="#9A70A0" Margin="0,0,0,2"/>
+                                        <TextBlock Text="Остатки на складе (шт)" FontSize="10"
+                                                   Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="tbTotalStock" Text="—"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#103050"/>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- GridSplitter -->
+                        <GridSplitter Grid.Column="1"
+                                      Width="5"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      Background="#EDD8E8"
+                                      ShowsPreview="True"
+                                      ResizeBehavior="PreviousAndNext"/>
+
+                        <!-- Таблица заказов справа -->
+                        <DataGrid Grid.Column="2" x:Name="dgOrders2" AutoGenerateColumns="True"/>
+
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Статусбар -->
+        <Border Grid.Row="2" Padding="16,6">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E8C0D8" Offset="0"/>
+                    <GradientStop Color="#D8C0E8" Offset="0.5"/>
+                    <GradientStop Color="#E8D0C0" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock x:Name="tbStatus" Foreground="#5A3060" FontSize="12"
+                       FontStyle="Italic" Text="✨ Загрузка..."/>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,90 @@
+﻿<Window x:Class="practica.AddDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Запись" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Georgia"
+        Icon="/Images/wedding_dress_app_icon.ico">
+
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFF8F8" Offset="0"/>
+            <GradientStop Color="#FDF0F5" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="tbDialogTitle" Text="Новая запись"
+                       FontSize="16" FontWeight="Bold" Foreground="#5A3060"/>
+            <TextBlock x:Name="tbDialogSubtitle" Text="заполните все поля"
+                       FontSize="10" FontStyle="Italic" Foreground="#9A70A0"/>
+        </StackPanel>
+
+        <Separator Grid.Row="1" Background="#EDD8E8"/>
+
+        <ScrollViewer Grid.Row="2" MaxHeight="480"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="fieldsPanel"/>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="4" x:Name="tbError" Foreground="#C0507A"
+                   FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Сохранить" Width="110" Padding="0,8"
+                    Click="BtnSave_Click" Margin="0,0,10,0"
+                    FontFamily="Georgia" FontSize="12"
+                    BorderThickness="1" BorderBrush="#C090A8" Foreground="White">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#D4A0B5" Offset="0"/>
+                        <GradientStop Color="#C9A96E" Offset="1"/>
+                    </LinearGradientBrush>
+                </Button.Background>
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button Content="Отмена" Width="90" Padding="0,8"
+                    IsCancel="True" Click="BtnCancel_Click"
+                    FontFamily="Georgia" FontSize="12"
+                    Background="#F0E0EC" Foreground="#5A3060"
+                    BorderBrush="#D4B8D4" BorderThickness="1">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>
