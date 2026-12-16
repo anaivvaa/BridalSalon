@@ -92,7 +92,7 @@ namespace practica
 
                 case "Dress":
                     AddField("@Name_dress", "Название платья");
-                    AddField("@Price_dress", "Цена ($)", numeric: true);
+                    AddField("@Price_dress", "Цена (₽)", numeric: true);
                     AddCombo("@ID_type_dress", "Тип платья",
                         "Type_of_dress", "ID_Type_of_dress", "Type_dress");
                     AddField("@Date_of_manufactured", "Дата изготовления", date: true);
@@ -110,10 +110,14 @@ namespace practica
                     AddCombo("@ID_buyer", "Покупатель",
                         "Buyer", "ID_buyer", "buyer_name");
 
-                    AddCombo("@ID_dress", "Платье",
-                        "Dress", "ID_dress", "Name_dress");
+                    // Состав заказа задаётся при создании: UpdateOrderSafe его не меняет
+                    if (!_isEdit)
+                    {
+                        AddCombo("@ID_dress", "Платье",
+                            "Dress", "ID_dress", "Name_dress");
 
-                    AddField("@Quantity", "Количество", numeric: true);
+                        AddField("@Quantity", "Количество", numeric: true);
+                    }
 
                     AddField("@Date_order", "Дата заказа", date: true);
 
@@ -150,24 +154,34 @@ namespace practica
         {
             if (_editRow == null) return;
 
-            Dictionary<string, string> realIds = new();
-            if (_tableName == "Order_c" && _editRow.Table.Columns.Contains("ID_order"))
+            // В таблице на экране названия, а спискам нужны настоящие ID из базы
+            Dictionary<string, string> realIds = new(StringComparer.OrdinalIgnoreCase);
+            var (query, key) = _tableName switch
+            {
+                "Order_c" => ("SELECT ID_buyer, ID_type_dress FROM Order_c WHERE ID_order = @id", "ID_order"),
+                "Dress" => ("SELECT ID_type_dress, ID_Material, ID_Manufacturer FROM Dress WHERE ID_dress = @id", "ID_dress"),
+                "Delivery_document" => ("SELECT ID_dress, ID_provider FROM Delivery_document WHERE ID_document = @id", "ID_document"),
+                "Receipt" => ("SELECT ID_dress FROM Receipt WHERE ID_number = @id", "ID_number"),
+                _ => ("", "")
+            };
+
+            if (query != "" && _editRow.Table.Columns.Contains(key))
             {
                 try
                 {
                     using var con = new SqlConnection(_connectionString);
                     con.Open();
-                    using var cmd = new SqlCommand(
-                        "SELECT ID_buyer, ID_type_dress FROM Order_c WHERE ID_order = @id", con);
-                    cmd.Parameters.AddWithValue("@id", Convert.ToInt16(_editRow["ID_order"]));
+                    using var cmd = new SqlCommand(query, con);
+                    cmd.Parameters.AddWithValue("@id", _editRow[key].ToString()!.Trim());
                     using var r = cmd.ExecuteReader();
                     if (r.Read())
-                    {
-                        realIds["ID_buyer"] = r["ID_buyer"].ToString()!;
-                        realIds["ID_type_dress"] = r["ID_type_dress"].ToString()!;
-                    }
+                        for (int i = 0; i < r.FieldCount; i++)
+                            realIds[r.GetName(i)] = r[i].ToString()!;
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    tbError.Text = "Не удалось прочитать запись: " + ex.Message;
+                }
             }
 
             foreach (var (paramName, _, control, _) in _fields)
@@ -180,7 +194,15 @@ namespace practica
                 else if (_editRow.Table.Columns.Contains(colName))
                     value = _editRow[colName]?.ToString() ?? "";
                 else
+                {
+                    // Значение неизвестно: пусть пользователь выберет сам
+                    if (control is ComboBox unknown) unknown.SelectedItem = null;
                     continue;
+                }
+
+                // Платье и месяц — ключ строки журнала, при изменении они не меняются
+                if (_tableName == "Accounting_journal" && colName != "remainings")
+                    control.IsEnabled = false;
 
                 if (control is TextBox tb)
                     tb.Text = value;
@@ -487,7 +509,7 @@ namespace practica
                     {
                         Id = reader["ID_dress"].ToString()!,
                         Display = $"{reader["Name_dress"]} — {reader["Color_dress"]} " +
-                                  $"({reader["Type_dress"]}) ${reader["Price_dress"]}"
+                                  $"({reader["Type_dress"]}) {reader["Price_dress"]} ₽"
                     });
 
                 if (items.Count > 0)
@@ -674,18 +696,7 @@ namespace practica
 
         private string GenerateNextTextId(SqlConnection connection,
             string table, string idColumn, string prefix)
-        {
-            using var cmd = new SqlCommand(
-                $"SELECT MAX([{idColumn}]) FROM [{table}]", connection);
-            var result = cmd.ExecuteScalar();
-            if (result == DBNull.Value || result == null)
-                return $"{prefix}001";
-            var last = result.ToString()!.Trim();
-            var numPart = last.Substring(prefix.Length);
-            if (int.TryParse(numPart, out int num))
-                return $"{prefix}{(num + 1):D3}";
-            return $"{prefix}001";
-        }
+            => TextIdGenerator.Next(connection, null, table, idColumn, prefix);
 
         // ── Сохранение ───────────────────────────────────────────────
 
@@ -753,11 +764,6 @@ namespace practica
                     else if (_tableName == "Receipt")
                         cmd.Parameters.AddWithValue("@ID_number",
                             _editRow["ID_number"].ToString()!.Trim());
-                    else if (_tableName == "Accounting_journal")
-                    {
-                        cmd.Parameters.AddWithValue("@ID_dress", _editRow["ID_dress"]);
-                        cmd.Parameters.AddWithValue("@month_number", _editRow["month_number"]);
-                    }
                 }
                 else
                 {

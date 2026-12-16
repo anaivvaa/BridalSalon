@@ -316,10 +316,19 @@ namespace practica
             var detail = new DressDetailWindow(dress) { Owner = this };
             detail.AddToCartRequested += (d, size) =>
             {
+                var inCart = _cart.Where(c => c.Dress.Id == d.Id).Sum(c => c.Quantity);
+                if (inCart >= d.Stock)
+                {
+                    MessageBox.Show("Этого платья больше нет на складе.", "Нет в наличии",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return false;
+                }
+
                 var entry = _cart.FirstOrDefault(c => c.Dress.Id == d.Id && c.Size == size);
                 if (entry != null) entry.Quantity++;
                 else _cart.Add(new CartEntry { Dress = d, Size = size });
                 UpdateCartUI();
+                return true;
             };
             detail.ShowDialog();
         }
@@ -532,6 +541,13 @@ namespace practica
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
+            // Каталог открыт из панели администратора: просто возвращаемся в неё
+            if (Owner != null)
+            {
+                Close();
+                return;
+            }
+
             new LoginWindow().Show();
             Close();
         }
