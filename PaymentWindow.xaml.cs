@@ -292,10 +292,8 @@ VALUES
 
                         cmdPay.ExecuteNonQuery();
 
-                        // Один общий чек
-                        string receiptId =
-                            ("R" + Guid.NewGuid().ToString("N"))
-                            .Substring(0, 10);
+                        // Заказ связывается с чеком первой позиции
+                        bool orderLinked = false;
 
                         // Все товары
                         foreach (var entry in _cart)
@@ -337,7 +335,10 @@ VALUES
 
                             cmdItem.ExecuteNonQuery();
 
-                            // Продажа
+                            // Продажа: у каждой позиции свой чек
+                            string receiptId = TextIdGenerator.Next(
+                                con, tx, "Receipt", "ID_number", "R");
+
                             using var cmdSell =
                                 new SqlCommand(
                                     "SellDress",
@@ -377,16 +378,20 @@ VALUES
                             cmdSell.Parameters.Add(
                                 "@ID_order",
                                 System.Data.SqlDbType.SmallInt)
-                                .Value = (short)orderId;
+                                .Value = orderLinked
+                                    ? (object)DBNull.Value
+                                    : (short)orderId;
 
                             cmdSell.ExecuteNonQuery();
+                            orderLinked = true;
                         }
 
                         tx.Commit();
                     }
                     catch
                     {
-                        tx.Rollback();
+                        // Триггер мог уже отменить транзакцию: не заменяем его сообщение
+                        try { tx.Rollback(); } catch (InvalidOperationException) { }
                         throw;
                     }
                 });

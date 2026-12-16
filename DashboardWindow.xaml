@@ -222,13 +222,13 @@
                                             SelectedDateChanged="Filter_Changed"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,8,6">
-                                <TextBlock Text="Цена от ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBlock Text="Цена от (₽)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
                                 <TextBox x:Name="tbPriceFrom" Width="78" FontSize="12" Padding="6,3"
                                          BorderBrush="#D4B8D4" BorderThickness="1"
                                          TextChanged="Filter_Changed"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,14,6">
-                                <TextBlock Text="Цена до ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBlock Text="Цена до (₽)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
                                 <TextBox x:Name="tbPriceTo" Width="78" FontSize="12" Padding="6,3"
                                          BorderBrush="#D4B8D4" BorderThickness="1"
                                          TextChanged="Filter_Changed"/>
@@ -360,13 +360,13 @@
                                             SelectedDateChanged="Filter_Changed"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,8,6">
-                                <TextBlock Text="Цена от ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBlock Text="Цена от (₽)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
                                 <TextBox x:Name="tbPriceFrom2" Width="78" FontSize="12" Padding="6,3"
                                          BorderBrush="#D4B8D4" BorderThickness="1"
                                          TextChanged="Filter_Changed"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,14,6">
-                                <TextBlock Text="Цена до ($)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
+                                <TextBlock Text="Цена до (₽)" FontSize="10" Foreground="#8A5080" Margin="0,0,0,2"/>
                                 <TextBox x:Name="tbPriceTo2" Width="78" FontSize="12" Padding="6,3"
                                          BorderBrush="#D4B8D4" BorderThickness="1"
                                          TextChanged="Filter_Changed"/>
@@ -411,7 +411,7 @@
                                     <StackPanel>
                                         <TextBlock Text="SUM" FontSize="9" FontWeight="Bold"
                                                    Foreground="#9A70A0" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Общая выручка ($)" FontSize="10"
+                                        <TextBlock Text="Общая выручка (₽)" FontSize="10"
                                                    Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="tbSumRevenue" Text="—"
                                                    FontSize="26" FontWeight="Bold" Foreground="#6A4020"/>
@@ -422,7 +422,7 @@
                                     <StackPanel>
                                         <TextBlock Text="AVG" FontSize="9" FontWeight="Bold"
                                                    Foreground="#9A70A0" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Средняя цена ($)" FontSize="10"
+                                        <TextBlock Text="Средняя цена (₽)" FontSize="10"
                                                    Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="tbAvgPrice" Text="—"
                                                    FontSize="26" FontWeight="Bold" Foreground="#5A3070"/>
@@ -433,7 +433,7 @@
                                     <StackPanel>
                                         <TextBlock Text="MIN" FontSize="9" FontWeight="Bold"
                                                    Foreground="#9A70A0" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Мин. цена ($)" FontSize="10"
+                                        <TextBlock Text="Мин. цена (₽)" FontSize="10"
                                                    Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="tbMinPrice" Text="—"
                                                    FontSize="26" FontWeight="Bold" Foreground="#205040"/>
@@ -444,7 +444,7 @@
                                     <StackPanel>
                                         <TextBlock Text="MAX" FontSize="9" FontWeight="Bold"
                                                    Foreground="#9A70A0" Margin="0,0,0,2"/>
-                                        <TextBlock Text="Макс. цена ($)" FontSize="10"
+                                        <TextBlock Text="Макс. цена (₽)" FontSize="10"
                                                    Foreground="#6B4F6B" Margin="0,0,0,6" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="tbMaxPrice" Text="—"
                                                    FontSize="26" FontWeight="Bold" Foreground="#703010"/>

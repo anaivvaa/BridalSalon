@@ -13,7 +13,7 @@ namespace practica
         @"Data Source=.\SQLEXPRESS;Initial Catalog=Uchet______weddingdresses;Integrated Security=True;Encrypt=False";
 
         private readonly DressItem _dress;
-        public event Action<DressItem, int>? AddToCartRequested;
+        public event Func<DressItem, int, bool>? AddToCartRequested;
 
         public DressDetailWindow(DressItem dress)
         {
@@ -101,7 +101,7 @@ namespace practica
                 int.TryParse(item.Content?.ToString(), out int s))
                 size = s;
 
-            AddToCartRequested?.Invoke(_dress, size);
+            if (AddToCartRequested?.Invoke(_dress, size) == false) return;
             btnAddToCart.Content = "✔  Добавлено в корзину!";
             btnAddToCart.IsEnabled = false;
 

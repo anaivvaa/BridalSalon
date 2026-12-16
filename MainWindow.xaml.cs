@@ -39,7 +39,6 @@ namespace practica
             { "Dress",              "GetDressView"             },
             { "Order_c",            "GetOrderView"             },
             { "Delivery_document",  "GetDeliveryView"          },
-            { "Accounting_journal", "GetAccountingJournalView" },
             { "Receipt",            "GetReceiptView"           },
             { "Payment",            "GetPaymentView"           },
         };
@@ -84,6 +83,14 @@ namespace practica
                     // ← вызываем процедуру для сложных таблиц с JOIN
                     cmd = new SqlCommand(procName, connection);
                     cmd.CommandType = CommandType.StoredProcedure;
+                }
+                else if (tableName == "Accounting_journal")
+                {
+                    // Нужен ID_dress: без него строку нельзя ни изменить, ни удалить
+                    cmd = new SqlCommand(@"
+                        SELECT aj.ID_dress, d.Name_dress, aj.month_number, aj.remainings
+                        FROM Accounting_journal aj
+                        LEFT JOIN Dress d ON aj.ID_dress = d.ID_dress", connection);
                 }
                 else
                 {
@@ -231,20 +238,22 @@ namespace practica
                 }
             }
 
-            dgData.ItemsSource = null;
-            dgData.ItemsSource = filtered.DefaultView;
-
-            foreach (DataGridColumn col in dgData.Columns)
-            {
-                string h = col.Header?.ToString() ?? "";
-                if (h.StartsWith("ID_") || h == "ID")
-                    col.Visibility = Visibility.Collapsed;
-            }
+            ApplyTableToGrid(filtered);
 
             tbCount.Text = $"{filtered.Rows.Count} из {_currentData.Rows.Count}";
             tbStatus.Text = filtered.Rows.Count == 0
                 ? "✨ Ничего не найдено"
                 : $"✨ Найдено {filtered.Rows.Count} записей";
+        }
+
+        private bool IsPaymentTable()
+        {
+            if (_currentTable != "Payment") return false;
+
+            MessageBox.Show(
+                "Оплаты создаются автоматически при оформлении заказа. Добавить или изменить их вручную нельзя.",
+                "Оплаты", MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
         }
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
@@ -255,6 +264,8 @@ namespace practica
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+            if (IsPaymentTable()) return;
+
             var dlg = new AddDialog(
                 _currentTable, _tableNames[_currentTable], ConnectionString);
             dlg.Owner = this;
@@ -270,6 +281,8 @@ namespace practica
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+            if (IsPaymentTable()) return;
+
             if (dgData.SelectedItem == null)
             {
                 MessageBox.Show("Выберите строку для редактирования.", "Внимание",
@@ -338,7 +351,24 @@ namespace practica
                     cmd.Parameters.AddWithValue(GetDeleteParamName(_currentTable), Convert.ToInt16(idValue));
                 }
 
-                cmd.ExecuteNonQuery();
+                if (_currentTable == "Receipt")
+                {
+                    // Сначала отвязываем чек от заказа, иначе внешний ключ не даст его удалить.
+                    // Если возврат не пройдёт, отвязка тоже отменится.
+                    using var tx = connection.BeginTransaction();
+                    using var unlink = new SqlCommand(
+                        "UPDATE Order_c SET ID_receipt = NULL WHERE ID_receipt = @id", connection, tx);
+                    unlink.Parameters.AddWithValue("@id", idValue.Trim());
+                    unlink.ExecuteNonQuery();
+
+                    cmd.Transaction = tx;
+                    cmd.ExecuteNonQuery();
+                    tx.Commit();
+                }
+                else
+                {
+                    cmd.ExecuteNonQuery();
+                }
 
                 MessageBox.Show($"Запись «{nameValue}» успешно удалена.", "Удалено",
                     MessageBoxButton.OK, MessageBoxImage.Information);
@@ -624,17 +654,25 @@ namespace practica
                 { CommandTimeout = 120 })
                     v.ExecuteNonQuery();
 
-                var batches = new[]
+                void Run(string sql)
                 {
-                    $"ALTER DATABASE [Uchet______weddingdresses] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;",
-                    $"RESTORE DATABASE [Uchet______weddingdresses] FROM DISK = N'{backupPath}' WITH REPLACE, RECOVERY, STATS = 10;",
-                    $"ALTER DATABASE [Uchet______weddingdresses] SET MULTI_USER;"
-                };
-
-                foreach (var batch in batches)
-                {
-                    using var cmd = new SqlCommand(batch, connection) { CommandTimeout = 600 };
+                    if (connection.State != ConnectionState.Open)
+                    {
+                        connection.Close();
+                        connection.Open();
+                    }
+                    using var cmd = new SqlCommand(sql, connection) { CommandTimeout = 600 };
                     cmd.ExecuteNonQuery();
+                }
+
+                Run("ALTER DATABASE [Uchet______weddingdresses] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;");
+                try
+                {
+                    Run($"RESTORE DATABASE [Uchet______weddingdresses] FROM DISK = N'{backupPath}' WITH REPLACE, RECOVERY, STATS = 10;");
+                }
+                finally
+                {
+                    Run("ALTER DATABASE [Uchet______weddingdresses] SET MULTI_USER;");
                 }
 
                 tbStatus.Text = "✅ База данных успешно восстановлена";

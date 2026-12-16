@@ -185,6 +185,9 @@ namespace practica
                 bmp.CacheOption =
                     BitmapCacheOption.OnLoad;
 
+                bmp.CreateOptions =
+                    BitmapCreateOptions.IgnoreImageCache;
+
                 bmp.EndInit();
 
                 imgProfileBrush.ImageSource = bmp;

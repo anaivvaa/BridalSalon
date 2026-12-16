@@ -173,6 +173,23 @@ namespace practica
                 FROM Receipt r
                 JOIN Dress d ON d.ID_dress = r.ID_dress";
 
+            // С фильтрами: сумма проданных заказов, подходящих под них
+            if (whereStr.Length > 0)
+                revSql = $@"
+                SELECT ISNULL(SUM(x.amount), 0)
+                FROM (
+                    SELECT CASE WHEN o.ID_receipt IS NOT NULL THEN COALESCE(
+                        (SELECT SUM(oi.Quantity * oi.Price)
+                         FROM Order_Item oi WHERE oi.ID_order = o.ID_order),
+                        (SELECT r.receipt_product_amount * rd.Price_dress
+                         FROM Receipt r JOIN Dress rd ON rd.ID_dress = r.ID_dress
+                         WHERE r.ID_number = o.ID_receipt)) END AS amount
+                    FROM Order_c o
+                    JOIN Type_of_dress t ON t.ID_Type_of_dress = o.ID_type_dress
+                    JOIN Buyer b         ON b.ID_buyer          = o.ID_buyer
+                    {whereStr}
+                ) x";
+
             var stockSql = "SELECT ISNULL(SUM(remainings), 0) FROM Accounting_journal";
 
             using var cn = new SqlConnection(_conn);
@@ -190,7 +207,7 @@ namespace practica
                 }
             }
             stats.SumRevenue = Convert.ToDecimal(
-                new SqlCommand(revSql, cn).ExecuteScalar());
+                MakeCmd(cn, revSql, parms).ExecuteScalar());
             stats.TotalStock = Convert.ToInt32(
                 new SqlCommand(stockSql, cn).ExecuteScalar());
             return stats;
